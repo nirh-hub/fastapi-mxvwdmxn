@@ -1,2 +1,3 @@
-fastapi[all]
-unicorn 
+fastapi
+uvicorn
+openai
