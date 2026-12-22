@@ -2,7 +2,7 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from openai import OpenAI
+from google import genai
 from pydantic import BaseModel
 
 app = FastAPI(title="Nithiii AI")
@@ -23,16 +23,20 @@ def home():
 
 @app.post("/chat")
 def chat(request: ChatRequest):
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY")
 
     if not api_key:
-        return {"reply": "AI connection is not configured yet."}
+        return {"reply": "Gemini connection is not configured yet."}
 
-    client = OpenAI(api_key=api_key)
+    try:
+        client = genai.Client(api_key=api_key)
 
-    response = client.responses.create(
-        model="gpt-4.1-mini",
-        input=request.message
-    )
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=request.message
+        )
 
-    return {"reply": response.output_text}
+        return {"reply": response.text}
+
+    except Exception:
+        return {"reply": "Sorry, Nithiii AI could not connect right now. Please try again later."}
